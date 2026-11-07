@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models;
 
@@ -8,27 +9,27 @@ namespace OrdersAPI.Controllers
     [ApiController]
     public class OrdersController : ControllerBase
     {
+        private static List<object> _orders = new List<object>();
+
         [HttpGet]
         public IActionResult GetOrders()
         {
-            var orders = new List<object>
-            {   
-
-                new { OrderId = 1, CustomerName = "John Doe", TotalAmount = 100.50 },
-                new { OrderId = 2, CustomerName = "Jane Smith", TotalAmount = 75.25 },
-                new { OrderId = 3, CustomerName = "Bob Johnson", TotalAmount = 200.00 }
-                
-            };
-
-            return Ok(orders);
+   
+            return Ok(_orders);
         }
 
         [HttpPost]
         public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
         {
+            var order = new
+            {
+                Id = _orders.Count + 1,
+                Items = request.Items
+            };
 
+            _orders.Add(order);
 
-            return Ok(request);
+            return Ok(order);
         }
     }
 }
