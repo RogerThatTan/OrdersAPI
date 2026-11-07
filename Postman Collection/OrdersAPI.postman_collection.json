@@ -1,0 +1,60 @@
+{
+  "info": {
+    "_postman_id": "f65a41c4-a4fe-4991-87e9-9478f9043f72",
+    "name": "OrdersAPI",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "44592821",
+    "_collection_link": "https://go.postman.co/collection/44592821-f65a41c4-a4fe-4991-87e9-9478f9043f72?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GetOrders()",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7069/api/orders",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7069",
+          "path": [
+            "api",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CreateOrder()",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        }\r\n    ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7069/api/orders",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7069",
+          "path": [
+            "api",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

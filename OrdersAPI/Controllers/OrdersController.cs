@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using OrdersAPI.Models;
 
 namespace OrdersAPI.Controllers
 {
@@ -22,5 +23,12 @@ namespace OrdersAPI.Controllers
             return Ok(orders);
         }
 
+        [HttpPost]
+        public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
+        {
+
+
+            return Ok(request);
+        }
     }
 }
