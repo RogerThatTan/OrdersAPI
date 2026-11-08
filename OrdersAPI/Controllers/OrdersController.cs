@@ -18,6 +18,29 @@ namespace OrdersAPI.Controllers
             return Ok(_orders);
         }
 
+        [HttpGet("{id}")]
+        public IActionResult GetOrder([FromRoute] int id)
+        {
+            var order = _orders.FirstOrDefault(item => ((dynamic)item).Id == id);
+
+            if(order == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(order);
+
+        }
+
+        [HttpGet("search")]
+        public IActionResult Search([FromQuery] string status)
+        {
+            //To be implement later
+
+            return Ok(status);
+        }
+
+
         [HttpPost]
         public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
         {   
