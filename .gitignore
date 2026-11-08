@@ -38,3 +38,10 @@ secrets.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# React / Vite frontend
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.vite/
+Frontend/.env.local
+Frontend/.env.*.local
