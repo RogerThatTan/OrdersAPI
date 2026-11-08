@@ -1,31 +1,93 @@
-﻿Project Setup
+# OrdersAPI Notes
 
-Swagger
+## Project setup
 
-1. Download packages from Nuget Manager
-   Swashbuckle.AspNetCoreSwagger by domaindrivendev
-   Swashbuckle.AspNetCoreSwaggerGen by domaindrivendev
-   Swashbuckle.AspNetCoreSwaggerUl by domaindrivendev
-2. Add builder function of them in the program.cs file
+The application is an ASP.NET Core Web API. Its main configuration is in
+`OrdersAPI/Program.cs`.
 
-Controller = Entry Point of your System
+### Swagger setup
 
-1. Recieve HTTP request
-2. Map route -> Executable Code
-3. First layer of API Interaction
-4. Everything starts from now
+Swagger is provided by the following NuGet packages:
 
-Pipeline lives in `Program.cs`
+- `Microsoft.AspNetCore.OpenApi`
+- `Swashbuckle.AspNetCore.Swagger`
+- `Swashbuckle.AspNetCore.SwaggerGen`
+- `Swashbuckle.AspNetCore.SwaggerUI`
 
-## Middleware implementation
+The Swagger services are registered in `Program.cs` with:
 
-The middleware pipeline is configured after the application is built:
+```csharp
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+```
+
+The `AddEndpointsApiExplorer` service discovers API endpoints for the OpenAPI
+document. `AddSwaggerGen` generates the Swagger document and provides the
+services used by Swagger UI.
+
+## How `Program.cs` works
+
+`Program.cs` is the application's entry point. It prepares the application,
+registers services, builds the web application, configures the request
+pipeline, maps endpoints, and starts the server.
+
+```text
+Create builder
+    -> Register services
+    -> Build application
+    -> Configure middleware
+    -> Map controller endpoints
+    -> Run application
+```
+
+### 1. Create the builder
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+```
+
+`WebApplication.CreateBuilder` creates the application builder and loads
+configuration, logging, dependency injection, and environment settings. The
+`args` parameter passes command-line arguments to the application.
+
+### 2. Register services
+
+```csharp
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+```
+
+These registrations add capabilities to the dependency injection container:
+
+- `AddControllers` enables controller discovery, model binding, routing, and
+  JSON request/response handling.
+- `AddEndpointsApiExplorer` makes API endpoints available to OpenAPI tools.
+- `AddSwaggerGen` generates Swagger documentation.
+
+The project also contains a commented-out OpenAPI registration:
+
+```csharp
+// builder.Services.AddOpenApi();
+```
+
+The current project uses Swashbuckle instead, so this registration is not
+needed at the moment.
+
+### 3. Build the application
 
 ```csharp
 var app = builder.Build();
 ```
 
-Requests pass through the pipeline in the order the middleware is registered:
+`Build` creates the `WebApplication` using the services registered above.
+After this point, middleware and endpoints can be added to the request
+pipeline.
+
+## Middleware implementation
+
+Middleware processes HTTP requests and responses. The order in `Program.cs`
+matters because each component runs in the order it is registered.
 
 ```text
 Request
@@ -36,7 +98,7 @@ Request
   -> Response
 ```
 
-### 1. Swagger middleware
+### Swagger middleware
 
 ```csharp
 if (app.Environment.IsDevelopment())
@@ -46,47 +108,65 @@ if (app.Environment.IsDevelopment())
 }
 ```
 
-Swagger and Swagger UI are enabled only when the application environment is
-`Development`. This keeps the interactive API documentation out of other
-environments unless it is explicitly enabled.
+Swagger and Swagger UI are enabled only in the `Development` environment.
+`UseSwagger` serves the generated OpenAPI document, while `UseSwaggerUI`
+serves the browser-based interface for testing the API.
 
-### 2. HTTPS redirection
+### HTTPS redirection
 
 ```csharp
 app.UseHttpsRedirection();
 ```
 
-Requests made over HTTP are redirected to HTTPS. This ensures that API traffic
-uses the secure protocol configured in `launchSettings.json`.
+This redirects HTTP requests to HTTPS. The local HTTPS URL is configured in
+`OrdersAPI/Properties/launchSettings.json`.
 
-### 3. Authorization
+### Authorization
 
 ```csharp
 app.UseAuthorization();
 ```
 
-This adds authorization processing to the request pipeline. The current API
-does not define authentication or authorization policies, so the middleware is
-ready for those policies to be added later.
+This adds authorization processing to the pipeline. The current API does not
+define authentication or authorization policies, but this middleware is ready
+for those policies to be added later.
 
-### 4. Controller endpoints
+### Controller endpoints
 
 ```csharp
 app.MapControllers();
 ```
 
-This maps controller actions to HTTP routes. For example,
-`OrdersController` uses `[Route("api/[controller]")]`, so its actions are
+This maps controller actions to their routes. For example,
+`OrdersController` uses `[Route("api/[controller]")]`, so its endpoints are
 available under `/api/orders`.
 
 There is currently no custom middleware class in the project. The application
-uses ASP.NET Core's built-in middleware and endpoint mapping. A custom
-middleware component can be added later for concerns such as request logging,
-global exception handling, or correlation IDs.
+uses ASP.NET Core's built-in middleware and controller endpoint mapping.
 
-## Complete pipeline code
+## Start the application
 
 ```csharp
+app.Run();
+```
+
+`Run` starts the web server and keeps the application listening for requests.
+The configured local URLs are:
+
+- `http://localhost:5133`
+- `https://localhost:7069`
+
+## Complete `Program.cs` pipeline
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -96,4 +176,20 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+
+app.Run();
 ```
+
+## Controllers
+
+A controller is the entry point for API requests. It:
+
+1. Receives an HTTP request.
+2. Matches the request to a route.
+3. Executes the corresponding action method.
+4. Returns an HTTP response.
+
+For example, `OrdersController` provides:
+
+- `GET /api/orders` to retrieve orders.
+- `POST /api/orders` to create an order.
