@@ -159,10 +159,44 @@ Import [`Postman Collection/OrdersAPI.postman_collection.json`](./Postman%20Coll
 
 The collection targets `https://localhost:7069`. Start the API first and, if necessary, disable SSL certificate verification in Postman for the local development certificate.
 
+## React frontend
+
+The `Frontend` folder contains a minimal Vite + React page for testing the
+Orders API in a browser. It calls `GET https://localhost:7069/api/orders`,
+displays the returned orders, and includes a refresh button.
+
+Start the API first, then start the frontend in a second terminal:
+
+```powershell
+cd .\Frontend
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite, usually `http://localhost:5173`.
+
+The API currently enables an `AllowAll` CORS policy. To use a different API
+URL, set `VITE_API_URL` before starting the frontend:
+
+```powershell
+$env:VITE_API_URL = "http://localhost:5133/api/orders"
+npm run dev
+```
+
+If the browser reports a certificate error when using HTTPS, trust the local
+ASP.NET Core certificate with `dotnet dev-certs https --trust`.
+
 ## Project structure
 
 ```text
 OrdersAPI/
+├── Frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── index.html
+│   └── package.json
 ├── Controllers/
 │   ├── OrdersController.cs
 │   └── WeatherForecastController.cs
