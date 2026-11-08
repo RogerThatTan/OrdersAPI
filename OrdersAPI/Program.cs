@@ -1,10 +1,23 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using OrdersAPI.Filters;
 using OrdersAPI.Middleware;
+using OrdersAPI.Validators;
+using System.ComponentModel.DataAnnotations;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+    options.Filters.Add<ValidateModelFilter>()
+);
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator>();
+
+
+
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 

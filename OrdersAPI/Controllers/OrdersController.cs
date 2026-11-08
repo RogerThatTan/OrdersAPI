@@ -38,17 +38,13 @@ namespace OrdersAPI.Controllers
             //To be implement later
 
             return Ok(status);
-        }
+        } 
 
 
         [HttpPost]
         public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
         {   
-            if(request == null || request.Items == null || request.Items.Any() == false)
-            {
-                return BadRequest("Invalid Order");
-            }
-
+           
             var order = new
             {
                 Id = _orders.Count + 1,
