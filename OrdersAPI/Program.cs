@@ -1,3 +1,5 @@
+using OrdersAPI.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -29,6 +31,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+//Custome middleware injection - as we want it before controller invokes
+
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.MapControllers();
 

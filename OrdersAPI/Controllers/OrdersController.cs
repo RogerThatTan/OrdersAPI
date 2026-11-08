@@ -26,7 +26,6 @@ namespace OrdersAPI.Controllers
                 return BadRequest("Invalid Order");
             }
 
-
             var order = new
             {
                 Id = _orders.Count + 1,
