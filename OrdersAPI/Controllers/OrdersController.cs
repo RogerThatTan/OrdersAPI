@@ -18,14 +18,39 @@ namespace OrdersAPI.Controllers
             return Ok(_orders);
         }
 
+        [HttpGet("{id}")]
+        public IActionResult GetOrder([FromRoute] int id)
+        {
+            if (id < 0)
+            {
+                return BadRequest("Invalid Order ID");
+            }
+
+
+            var order = _orders.FirstOrDefault(item => ((dynamic)item).Id == id);
+
+            if(order == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(order);
+
+        }
+
+        [HttpGet("search")]
+        public IActionResult Search([FromQuery] string status)
+        {
+            //To be implement later
+
+            return Ok(status);
+        } 
+
+
         [HttpPost]
         public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
         {   
-            if(request == null || request.Items == null || request.Items.Any() == false)
-            {
-                return BadRequest("Invalid Order");
-            }
-
+           
             var order = new
             {
                 Id = _orders.Count + 1,
@@ -34,7 +59,7 @@ namespace OrdersAPI.Controllers
 
             _orders.Add(order);
 
-            return Ok(order);
+            return CreatedAtAction(nameof(GetOrder), new { id = order.Id },order);
         }
     }
 }
