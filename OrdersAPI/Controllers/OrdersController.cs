@@ -21,6 +21,12 @@ namespace OrdersAPI.Controllers
         [HttpGet("{id}")]
         public IActionResult GetOrder([FromRoute] int id)
         {
+            if (id < 0)
+            {
+                return BadRequest("Invalid Order ID");
+            }
+
+
             var order = _orders.FirstOrDefault(item => ((dynamic)item).Id == id);
 
             if(order == null)
@@ -53,7 +59,7 @@ namespace OrdersAPI.Controllers
 
             _orders.Add(order);
 
-            return Ok(order);
+            return CreatedAtAction(nameof(GetOrder), new { id = order.Id },order);
         }
     }
 }
