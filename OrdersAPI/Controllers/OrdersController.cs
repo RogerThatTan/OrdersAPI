@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models;
+using OrdersAPI.Services;
 
 namespace OrdersAPI.Controllers
 {
@@ -9,32 +10,33 @@ namespace OrdersAPI.Controllers
     [ApiController]
     public class OrdersController : ControllerBase
     {
-        private static List<object> _orders = new List<object>();
+        private readonly OrderService _orderService = new OrderService();
+
 
         [HttpGet]
         public IActionResult GetOrders()
         {
-   
-            return Ok(_orders);
+            return Ok(_orderService.GetOrders());
         }
+
 
         [HttpGet("{id}")]
         public IActionResult GetOrder([FromRoute] int id)
         {
-            if (id < 0)
+            try
             {
-                return BadRequest("Invalid Order ID");
+                var order = _orderService.GetOrder(id);
+                if(order == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(order);
             }
-
-
-            var order = _orders.FirstOrDefault(item => ((dynamic)item).Id == id);
-
-            if(order == null)
+            catch(ArgumentException ex)
             {
-                return NotFound();
+                return BadRequest(ex.Message);
             }
-
-            return Ok(order);
 
         }
 
@@ -49,17 +51,17 @@ namespace OrdersAPI.Controllers
 
         [HttpPost]
         public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
-        {   
-           
-            var order = new
+        {
+            try
             {
-                Id = _orders.Count + 1,
-                Items = request.Items
-            };
+                var order = _orderService.CreateOrder(request);
+                return CreatedAtAction(nameof(GetOrder), new { id = ((dynamic)order).Id }, order);
 
-            _orders.Add(order);
-
-            return CreatedAtAction(nameof(GetOrder), new { id = order.Id },order);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }
