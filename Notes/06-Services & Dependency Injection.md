@@ -238,3 +238,98 @@ The service should not contain:
 The current `OrderService` follows this boundary for its business operations.
 Its in-memory collection can later be moved behind a repository while keeping
 the controller thin.
+
+## Why dependency injection exists
+
+Dependency injection separates using a dependency from deciding how and where
+that dependency is created.
+
+The main benefits are:
+
+- **Loose coupling:** Classes depend on contracts instead of concrete
+  implementations.
+- **Flexibility:** The implementation can be changed without changing the
+  consuming class.
+- **Testability:** Test doubles can be supplied during unit tests.
+- **Maintainability:** Object-creation logic stays in the application's
+  composition root.
+
+## Core idea: do not create, request
+
+Instead of creating a dependency inside a controller:
+
+```csharp
+private readonly OrderService _orderService = new OrderService();
+```
+
+the controller should request the dependency through its constructor:
+
+```csharp
+private readonly IOrderService _orderService;
+
+public OrdersController(IOrderService orderService)
+{
+    _orderService = orderService;
+}
+```
+
+The dependency-injection container then creates and supplies the registered
+implementation.
+
+## Step 1: Introduce an abstraction
+
+Create an `IOrderService` interface and make `OrderService` implement it:
+
+```csharp
+public interface IOrderService
+{
+    List<object> GetOrders();
+    object? GetOrder(int id);
+    object CreateOrder(CreateOrderRequest request);
+}
+
+public class OrderService : IOrderService
+{
+    // Service implementation
+}
+```
+
+Introducing `IOrderService` provides these benefits:
+
+1. The controller depends on an abstraction.
+2. Multiple service implementations can be introduced.
+3. The implementation can be replaced without changing the controller.
+4. The controller is decoupled from how the service is created.
+
+## Dependency injection as system wiring
+
+Dependency injection is the way the application is wired together. A central
+composition root decides:
+
+- Which dependencies to create.
+- Which implementation to use for each abstraction.
+- How those dependencies should be supplied to consuming classes.
+
+This shifts object-creation responsibility away from individual classes and
+into system composition. Classes focus on their own behavior while the
+application configures how those classes work together.
+
+This matters because it provides:
+
+1. **Easy implementation replacement:** A registered implementation can be
+   changed without modifying its consumers.
+2. **Isolated testing:** Tests can provide a fake or mock dependency.
+3. **Clear separation of concerns:** Business classes do not manage their own
+   dependencies.
+4. **A scalable architecture foundation:** Additional services and
+   repositories can be registered consistently as the application grows.
+
+For this project, `Program.cs` is the composition root where service
+registrations belong:
+
+```csharp
+builder.Services.AddScoped<IOrderService, OrderService>();
+```
+
+The controller then receives the selected implementation through its
+constructor instead of creating `OrderService` directly.

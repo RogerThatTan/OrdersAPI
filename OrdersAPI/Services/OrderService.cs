@@ -1,9 +1,10 @@
 ﻿using OrdersAPI.Models;
+using OrdersAPI.Services.Contracts;
 using System.Runtime.InteropServices;
 
 namespace OrdersAPI.Services
 {
-    public class OrderService
+    public class OrderService : IOrderService
     {
         private static List<object> _orders = new List<object>();
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models;
 using OrdersAPI.Services;
+using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Controllers
 {
@@ -10,7 +11,12 @@ namespace OrdersAPI.Controllers
     [ApiController]
     public class OrdersController : ControllerBase
     {
-        private readonly OrderService _orderService = new OrderService();
+        private readonly IOrderService _orderService;
+
+        public OrdersController()
+        {
+            _orderService = new OrderService();
+        }
 
 
         [HttpGet]
