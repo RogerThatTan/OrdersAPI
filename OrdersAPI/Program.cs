@@ -2,6 +2,8 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using OrdersAPI.Filters;
 using OrdersAPI.Middleware;
+using OrdersAPI.Services;
+using OrdersAPI.Services.Contracts;
 using OrdersAPI.Validators;
 using System.ComponentModel.DataAnnotations;
 
@@ -29,6 +31,12 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+//Lifecycle
+builder.Services.AddScoped<IOrderService, OrderService>();
+
+
+//CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
