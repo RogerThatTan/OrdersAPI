@@ -333,3 +333,118 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 
 The controller then receives the selected implementation through its
 constructor instead of creating `OrderService` directly.
+
+## Service lifetimes
+
+A service lifetime controls how long the dependency-injection container keeps an
+instance alive:
+
+- **Transient:** A new instance is created every time the service is requested.
+  This provides isolation but can create more objects.
+- **Singleton:** One instance is created for the entire application lifetime.
+  This can be efficient, but shared mutable state can cause cross-request
+  problems.
+- **Scoped:** One instance is created for each HTTP request and reused wherever
+  it is requested during that request.
+
+For web APIs, **scoped** is a safe default for most application services:
+
+1. One instance per request matches the HTTP request model.
+2. Request-specific state does not leak between requests.
+3. The lifetime works naturally with scoped database contexts.
+4. The service is disposed when the request scope ends.
+
+This project registers the service as scoped in `Program.cs`:
+
+```csharp
+builder.Services.AddScoped<IOrderService, OrderService>();
+```
+
+## Constructor injection in `OrdersController`
+
+The controller declares that it needs an `IOrderService`:
+
+```csharp
+private readonly IOrderService _orderService;
+
+public OrdersController(IOrderService orderService)
+{
+    this._orderService = orderService;
+}
+```
+
+The constructor does not create an `OrderService` with `new`. Instead, it
+receives the interface from the dependency-injection container and stores it in
+the private `_orderService` field. The controller then uses that field when it
+handles requests:
+
+```csharp
+[HttpGet]
+public IActionResult GetOrders()
+{
+    return Ok(_orderService.GetOrders());
+}
+```
+
+## How the connection works
+
+The interface, implementation, registration, and controller form one
+connection:
+
+```text
+IOrderService
+      ^
+      | implemented by
+      |
+OrderService
+      ^
+      | registered in Program.cs:
+      | AddScoped<IOrderService, OrderService>()
+      |
+DI container creates OrderService
+      |
+      | injects it into the constructor
+      v
+OrdersController(IOrderService orderService)
+      |
+      v
+_orderService.GetOrders() / GetOrder() / CreateOrder()
+```
+
+The request flow is:
+
+```text
+HTTP request
+    -> ASP.NET Core selects OrdersController
+    -> DI container creates or reuses the scoped OrderService
+    -> DI container calls OrdersController(orderService)
+    -> Controller calls the service through IOrderService
+    -> Controller returns the HTTP response
+    -> Request scope ends and scoped dependencies are disposed
+```
+
+The important point is that `OrdersController` depends on the abstraction
+`IOrderService`, not directly on the concrete `OrderService` class. This keeps
+the controller focused on HTTP behavior and allows the implementation to be
+replaced without changing the constructor or controller actions.
+
+### Before dependency injection
+
+```text
+OrdersController -> new OrderService()
+```
+
+The controller would be responsible for choosing and constructing its
+dependency.
+
+### After dependency injection
+
+```text
+Program.cs registration
+    -> DI container chooses OrderService
+    -> DI container injects IOrderService
+    -> OrdersController uses the injected service
+```
+
+The control of object creation has moved from the controller to the
+application's composition root and DI container.

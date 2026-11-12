@@ -13,9 +13,9 @@ namespace OrdersAPI.Controllers
     {
         private readonly IOrderService _orderService;
 
-        public OrdersController()
+        public OrdersController(IOrderService orderService)
         {
-            _orderService = new OrderService();
+            this._orderService = orderService;
         }
 
 
