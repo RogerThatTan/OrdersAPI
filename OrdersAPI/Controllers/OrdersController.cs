@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Features;
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using OrdersAPI.Models;
-using OrdersAPI.Services;
+using OrdersAPI.Models.Request;
+using OrdersAPI.Models.Response;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Controllers
@@ -12,17 +11,32 @@ namespace OrdersAPI.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
+        private readonly IMapper _mapper;
 
-        public OrdersController(IOrderService orderService)
+        public OrdersController(IOrderService orderService, IMapper mapper)
         {
             this._orderService = orderService;
+            _mapper = mapper;
         }
 
 
         [HttpGet]
         public IActionResult GetOrders()
         {
-            return Ok(_orderService.GetOrders());
+
+            var orders = _orderService.GetOrders();
+
+
+            var response = _mapper.Map<List<OrderResponse>>(orders);
+
+
+            var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
+            {
+                Data = response,
+                Message = "Orders Retrieved Successfully"
+            };
+
+            return Ok(finalResponse);
         }
 
 
@@ -32,14 +46,23 @@ namespace OrdersAPI.Controllers
             try
             {
                 var order = _orderService.GetOrder(id);
-                if(order == null)
+
+                if (order == null)
                 {
                     return NotFound();
                 }
 
-                return Ok(order);
+                var response = _mapper.Map<OrderResponse>(order);
+
+                var finalResponse = new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order Retrieved Successfully"
+                };
+
+                return Ok(finalResponse);
             }
-            catch(ArgumentException ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
             }
@@ -52,16 +75,28 @@ namespace OrdersAPI.Controllers
             //To be implement later
 
             return Ok(status);
-        } 
+        }
 
 
         [HttpPost]
-        public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
+        public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
         {
             try
             {
                 var order = _orderService.CreateOrder(request);
-                return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, order);
+
+
+                //using order response from DTO
+
+                var response = _mapper.Map<OrderResponse>(order);
+
+                var finalResponse = new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order Created Successfully"
+                };
+
+                return Ok(finalResponse);
             }
 
             catch (ArgumentException ex)

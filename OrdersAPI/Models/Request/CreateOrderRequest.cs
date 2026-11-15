@@ -1,13 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace OrdersAPI.Models
+namespace OrdersAPI.Models.Request
 {
     public class CreateOrderRequest
     {
 
         [Required]
         [MinLength(1)]
-        public List<OrderItem> Items { get; set; }
+        public List<OrderItemDTO> Items { get; set; }
 
     }
 }

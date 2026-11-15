@@ -1,6 +1,7 @@
-﻿using OrdersAPI.Models;
+﻿using AutoMapper;
+using OrdersAPI.Models.Domain;
+using OrdersAPI.Models.Request;
 using OrdersAPI.Services.Contracts;
-using System.Runtime.InteropServices;
 
 namespace OrdersAPI.Services
 {
@@ -15,6 +16,13 @@ namespace OrdersAPI.Services
             new Product {Id = 3, Name = " Keyboard", Price = 200},
 
         };
+
+        private readonly IMapper _mapper;
+
+        public OrderService(IMapper mapper)
+        {
+            _mapper = mapper;
+        }
 
         public List<Order> GetOrders()
         {
@@ -45,28 +53,34 @@ namespace OrdersAPI.Services
 
             decimal totalPrice = 0;
 
+            //Mapping DTOs
+
+            var orderItems = new List<OrderItem>();
+
             foreach (var item in request.Items)
             {
-                if (item.Quantity <=0 )
+                if (item.Quantity <= 0)
                 {
                     throw new ArgumentException("Quantity must be greater than 0");
                 }
 
 
                 var product = _products.FirstOrDefault(i => i.Id == item.ProductId);
-                if(product  == null)
+                if (product == null)
                 {
                     throw new ArgumentException($"Invalid Product Id {item.ProductId}");
                 }
 
 
                 totalPrice += product.Price * item.Quantity;
+
+                orderItems.Add(_mapper.Map<OrderItem>(item));
             }
 
             var order = new Order
             {
                 Id = _orders.Count + 1,
-                Items = request.Items,
+                Items = orderItems,
                 TotalPrice = totalPrice
             };
 
