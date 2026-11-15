@@ -5,6 +5,7 @@ using OrdersAPI.Data;
 using OrdersAPI.Filters;
 using OrdersAPI.Mappings;
 using OrdersAPI.Middleware;
+using OrdersAPI.Models.Domain;
 using OrdersAPI.Services;
 using OrdersAPI.Services.Contracts;
 using OrdersAPI.Validators;
@@ -58,6 +59,23 @@ builder.Services.AddCors(options =>
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    context.Database.EnsureCreated();
+
+    if (context.Products.Any() == false)
+    {
+        context.Products.AddRange(
+            new Product { Name = " Laptop", Price = 5000 },
+            new Product { Name = " Mouse", Price = 100 },
+            new Product { Name = " Keyboard", Price = 200 }
+        );
+
+        context.SaveChanges();
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
