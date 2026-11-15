@@ -152,3 +152,117 @@ API contract consistent and makes future endpoints easier to maintain.
 > The current `Search` endpoint and error responses still use different
 > shapes. They can be updated later if the API also introduces a standard
 > error-response contract.
+
+## Clean, Consumer-Friendly API
+
+The models are separated by responsibility:
+
+```text
+Models/
+├── Domain    - internal business models, such as Order and OrderItem
+├── Request   - input DTOs received from clients
+└── Response  - output DTOs returned to clients
+```
+
+## Why use AutoMapper?
+
+AutoMapper keeps object-conversion rules in one place instead of repeating
+property assignments in controllers and services.
+
+### Before AutoMapper: manual mapping
+
+The controller manually created an `OrderResponse` from an `Order`:
+
+```csharp
+var response = new OrderResponse
+{
+    Id = order.Id,
+    TotalPrice = order.TotalPrice
+};
+```
+
+The service also manually created each `OrderItem` from the request DTO. This
+works for small models, but becomes repetitive and easy to forget when a
+property is added.
+
+```text
+Controller ──manual mapping──> Response DTO
+Service    ──manual mapping──> Domain model
+```
+
+### After AutoMapper: centralized mapping
+
+The mapping rules now live in `OrderMappingProfile`:
+
+```csharp
+CreateMap<OrderItemDTO, OrderItem>();
+CreateMap<Order, OrderResponse>();
+```
+
+The controller maps orders with `IMapper`:
+
+```csharp
+var response = _mapper.Map<OrderResponse>(order);
+```
+
+The service maps request items in the same way:
+
+```csharp
+orderItems.Add(_mapper.Map<OrderItem>(item));
+```
+
+### How to read these mappings
+
+The general syntax is:
+
+```csharp
+_mapper.Map<DestinationType>(sourceObject);
+```
+
+The destination type is written inside `< >`. AutoMapper creates a new
+destination object and copies values from matching source properties.
+
+```csharp
+CreateMap<OrderItemDTO, OrderItem>();
+```
+
+This registers a rule for converting an input `OrderItemDTO` into the internal
+`OrderItem` domain model. Since `ProductId` and `Quantity` have matching names,
+AutoMapper copies both values.
+
+```csharp
+CreateMap<Order, OrderResponse>();
+```
+
+This registers a rule for converting the internal `Order` model into the
+client-facing `OrderResponse` DTO. Matching properties such as `Id` and
+`TotalPrice` are copied, while internal properties are not exposed unless they
+are added to the response DTO.
+
+```csharp
+var response = _mapper.Map<OrderResponse>(order);
+```
+
+This takes the `order` returned by the service and creates a new
+`OrderResponse` object for the API response.
+
+```csharp
+orderItems.Add(_mapper.Map<OrderItem>(item));
+```
+
+This converts one request item into an internal `OrderItem`, then adds it to
+the `orderItems` list. AutoMapper only copies data; validation, product lookup,
+and price calculation remain the responsibility of the service.
+
+```text
+Client
+  ↓
+Controller ──IMapper──> Response DTO
+  ↓
+Service    ──IMapper──> Domain model
+```
+
+This reduces duplicate code, gives mapping a single source of truth, and
+makes model changes easier to maintain. AutoMapper does not replace business
+logic: validation, product lookup, and total-price calculation remain in the
+service.

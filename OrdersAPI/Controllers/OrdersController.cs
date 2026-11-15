@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using OrdersAPI.Models;
-using OrdersAPI.Models.DTOs;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using OrdersAPI.Models.Request;
+using OrdersAPI.Models.Response;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Controllers
@@ -10,10 +11,12 @@ namespace OrdersAPI.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
+        private readonly IMapper _mapper;
 
-        public OrdersController(IOrderService orderService)
+        public OrdersController(IOrderService orderService, IMapper mapper)
         {
             this._orderService = orderService;
+            _mapper = mapper;
         }
 
 
@@ -22,11 +25,10 @@ namespace OrdersAPI.Controllers
         {
 
             var orders = _orderService.GetOrders();
-            var response = orders.Select(order => new OrderResponse
-            {
-                TotalPrice = order.TotalPrice,
-                Id = order.Id,
-            });
+
+
+            var response = _mapper.Map<List<OrderResponse>>(orders);
+
 
             var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
             {
@@ -50,11 +52,7 @@ namespace OrdersAPI.Controllers
                     return NotFound();
                 }
 
-                var response = new OrderResponse
-                {
-                    Id = order.Id,
-                    TotalPrice = order.TotalPrice,
-                };
+                var response = _mapper.Map<OrderResponse>(order);
 
                 var finalResponse = new ApiResponse<OrderResponse>
                 {
@@ -90,11 +88,7 @@ namespace OrdersAPI.Controllers
 
                 //using order response from DTO
 
-                var response = new OrderResponse
-                {
-                    Id = order.Id,
-                    TotalPrice = order.TotalPrice,
-                };
+                var response = _mapper.Map<OrderResponse>(order);
 
                 var finalResponse = new ApiResponse<OrderResponse>
                 {

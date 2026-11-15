@@ -1,4 +1,4 @@
-﻿namespace OrdersAPI.Models
+﻿namespace OrdersAPI.Models.Domain
 {
     public class Order
     {

@@ -1,7 +1,6 @@
-﻿using OrdersAPI.Models.DTOs;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace OrdersAPI.Models
+namespace OrdersAPI.Models.Request
 {
     public class CreateOrderRequest
     {

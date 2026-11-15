@@ -1,11 +1,11 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using OrdersAPI.Filters;
+using OrdersAPI.Mappings;
 using OrdersAPI.Middleware;
 using OrdersAPI.Services;
 using OrdersAPI.Services.Contracts;
 using OrdersAPI.Validators;
-using System.ComponentModel.DataAnnotations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +19,12 @@ builder.Services.AddControllers(options =>
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator>();
 
+//AutoMapper
 
+builder.Services.AddAutoMapper(config =>
+{
+    config.AddProfile<OrderMappingProfile>();
+});
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -41,7 +46,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
-   
+
 });
 
 

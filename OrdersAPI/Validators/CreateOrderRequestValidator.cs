@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using OrdersAPI.Models;
+using OrdersAPI.Models.Request;
 namespace OrdersAPI.Validators
 {
     public class CreateOrderRequestValidator : AbstractValidator<CreateOrderRequest>

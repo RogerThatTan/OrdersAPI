@@ -1,4 +1,4 @@
-﻿namespace OrdersAPI.Models.DTOs
+﻿namespace OrdersAPI.Models.Request
 {
     public class OrderItemDTO
     {
