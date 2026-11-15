@@ -1,5 +1,7 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Microsoft.EntityFrameworkCore;
+using OrdersAPI.Data;
 using OrdersAPI.Filters;
 using OrdersAPI.Mappings;
 using OrdersAPI.Middleware;
@@ -16,6 +18,10 @@ builder.Services.AddControllers(options =>
 );
 
 
+//DbContext 
+builder.Services.AddDbContext<AppDbContext>(options =>
+options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator>();
 
@@ -25,6 +31,7 @@ builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile<OrderMappingProfile>();
 });
+
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
