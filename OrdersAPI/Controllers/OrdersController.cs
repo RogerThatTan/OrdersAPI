@@ -27,7 +27,14 @@ namespace OrdersAPI.Controllers
                 TotalPrice = order.TotalPrice,
                 Id = order.Id,
             });
-            return Ok(response);
+
+            var finalResponse = new ApiResponse<IEnumerable<OrderResponse>>
+            {
+                Data = response,
+                Message = "Orders Retrieved Successfully"
+            };
+
+            return Ok(finalResponse);
         }
 
 
@@ -49,8 +56,13 @@ namespace OrdersAPI.Controllers
                     TotalPrice = order.TotalPrice,
                 };
 
+                var finalResponse = new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order Retrieved Successfully"
+                };
 
-                return Ok(response);
+                return Ok(finalResponse);
             }
             catch (ArgumentException ex)
             {
@@ -84,7 +96,13 @@ namespace OrdersAPI.Controllers
                     TotalPrice = order.TotalPrice,
                 };
 
-                return CreatedAtAction(nameof(GetOrder), new { id = response.Id }, order);
+                var finalResponse = new ApiResponse<OrderResponse>
+                {
+                    Data = response,
+                    Message = "Order Created Successfully"
+                };
+
+                return Ok(finalResponse);
             }
 
             catch (ArgumentException ex)

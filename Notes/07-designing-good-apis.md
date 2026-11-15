@@ -110,3 +110,45 @@ Controller
   ↓
 Client
 ```
+
+## Designing a Consistent and Predictable API
+
+### Rule: Use the same response pattern everywhere
+
+An API becomes easier to use when successful responses have the same structure.
+Instead of returning different shapes from every action in `OrdersController`,
+we use one generic response contract: `ApiResponse<T>`.
+
+```csharp
+public class ApiResponse<T>
+{
+    public T Data { get; set; }
+    public string Message { get; set; }
+}
+```
+
+The generic type `T` lets the same wrapper hold different data:
+
+- `ApiResponse<IEnumerable<OrderResponse>>` for `GET /api/orders`
+- `ApiResponse<OrderResponse>` for `GET /api/orders/{id}`
+- `ApiResponse<OrderResponse>` for `POST /api/orders`
+
+Example response:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "totalPrice": 10200
+  },
+  "message": "Order Created Successfully"
+}
+```
+
+Now clients can always look for `data` and `message`, even when the data
+inside `data` is a list or a single order. This small abstraction keeps the
+API contract consistent and makes future endpoints easier to maintain.
+
+> The current `Search` endpoint and error responses still use different
+> shapes. They can be updated later if the API also introduces a standard
+> error-response contract.
