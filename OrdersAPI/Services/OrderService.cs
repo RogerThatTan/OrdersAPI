@@ -6,27 +6,35 @@ namespace OrdersAPI.Services
 {
     public class OrderService : IOrderService
     {
-        private static List<object> _orders = new List<object>();
+        private static List<Order> _orders = new List<Order>();
 
-        public List<object> GetOrders()
+        private static List<Product> _products = new List<Product>
+        {
+            new Product {Id = 1, Name = " Laptop", Price = 5000},
+            new Product {Id = 2, Name = " Mouse", Price = 100},
+            new Product {Id = 3, Name = " Keyboard", Price = 200},
+
+        };
+
+        public List<Order> GetOrders()
         {
             return _orders;
         }
 
-        public object? GetOrder(int id)
+        public Order? GetOrder(int id)
         {
             if (id < 0)
             {
                 throw new ArgumentException("Invalid order id");
             }
 
-            var order = _orders.FirstOrDefault(item => ((dynamic)item).Id == id);
+            var order = _orders.FirstOrDefault(item => item.Id == id);
 
             return order;
 
         }
 
-        public object CreateOrder(CreateOrderRequest request)
+        public Order CreateOrder(CreateOrderRequest request)
         {
             if (request.Items.Count > 10)
             {
@@ -39,10 +47,23 @@ namespace OrdersAPI.Services
 
             foreach (var item in request.Items)
             {
-                totalPrice += item.Price * item.Quantity;
+                if (item.Quantity <=0 )
+                {
+                    throw new ArgumentException("Quantity must be greater than 0");
+                }
+
+
+                var product = _products.FirstOrDefault(i => i.Id == item.ProductId);
+                if(product  == null)
+                {
+                    throw new ArgumentException($"Invalid Product Id {item.ProductId}");
+                }
+
+
+                totalPrice += product.Price * item.Quantity;
             }
 
-            var order = new
+            var order = new Order
             {
                 Id = _orders.Count + 1,
                 Items = request.Items,

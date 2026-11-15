@@ -61,9 +61,9 @@ namespace OrdersAPI.Controllers
             try
             {
                 var order = _orderService.CreateOrder(request);
-                return CreatedAtAction(nameof(GetOrder), new { id = ((dynamic)order).Id }, order);
-
+                return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, order);
             }
+
             catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
