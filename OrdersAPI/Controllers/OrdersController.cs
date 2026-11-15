@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using OrdersAPI.Models;
-using OrdersAPI.Services;
+using OrdersAPI.Models.DTOs;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Controllers
@@ -22,7 +20,14 @@ namespace OrdersAPI.Controllers
         [HttpGet]
         public IActionResult GetOrders()
         {
-            return Ok(_orderService.GetOrders());
+
+            var orders = _orderService.GetOrders();
+            var response = orders.Select(order => new OrderResponse
+            {
+                TotalPrice = order.TotalPrice,
+                Id = order.Id,
+            });
+            return Ok(response);
         }
 
 
@@ -32,14 +37,22 @@ namespace OrdersAPI.Controllers
             try
             {
                 var order = _orderService.GetOrder(id);
-                if(order == null)
+
+                if (order == null)
                 {
                     return NotFound();
                 }
 
-                return Ok(order);
+                var response = new OrderResponse
+                {
+                    Id = order.Id,
+                    TotalPrice = order.TotalPrice,
+                };
+
+
+                return Ok(response);
             }
-            catch(ArgumentException ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
             }
@@ -52,16 +65,26 @@ namespace OrdersAPI.Controllers
             //To be implement later
 
             return Ok(status);
-        } 
+        }
 
 
         [HttpPost]
-        public IActionResult CreateOrder([FromBody]CreateOrderRequest request)
+        public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
         {
             try
             {
                 var order = _orderService.CreateOrder(request);
-                return CreatedAtAction(nameof(GetOrder), new { id = order.Id }, order);
+
+
+                //using order response from DTO
+
+                var response = new OrderResponse
+                {
+                    Id = order.Id,
+                    TotalPrice = order.TotalPrice,
+                };
+
+                return CreatedAtAction(nameof(GetOrder), new { id = response.Id }, order);
             }
 
             catch (ArgumentException ex)

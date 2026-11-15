@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using OrdersAPI.Models.DTOs;
+using System.ComponentModel.DataAnnotations;
 
 namespace OrdersAPI.Models
 {
@@ -7,7 +8,7 @@ namespace OrdersAPI.Models
 
         [Required]
         [MinLength(1)]
-        public List<OrderItem> Items { get; set; }
+        public List<OrderItemDTO> Items { get; set; }
 
     }
 }
