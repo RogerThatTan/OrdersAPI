@@ -60,3 +60,71 @@ builder.Services.AddAutoMapper(config =>
 
 Keep one `AddAutoMapper` registration and add each new profile with another
 `config.AddProfile<ProfileName>()` line.
+
+## EF Core installation
+
+Install these NuGet packages from **Manage NuGet Packages**:
+
+- `Microsoft.EntityFrameworkCore` version `10.0.7` by **Microsoft**
+- `Microsoft.EntityFrameworkCore.Design` version `10.0.7` by **Microsoft**
+- `Microsoft.EntityFrameworkCore.SqlServer` version `10.0.7` by **Microsoft**
+
+Add the connection string to `appsettings.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=ROGERTHATTAN;Database=OrderDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+```
+
+Register the `AppDbContext` in `Program.cs`:
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+```
+
+After building the application, create the database and seed the initial
+products in `Program.cs`:
+
+```csharp
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    context.Database.EnsureCreated();
+
+    if (!context.Products.Any())
+    {
+        context.Products.AddRange(
+            new Product { Name = "Laptop", Price = 5000 },
+            new Product { Name = "Mouse", Price = 100 },
+            new Product { Name = "Keyboard", Price = 200 }
+        );
+
+        context.SaveChanges();
+    }
+}
+```
+
+## EF Core migrations
+
+When creating the initial migration, drop the existing database first, then
+create and apply the migration:
+
+```shell
+dotnet ef database drop
+dotnet ef migrations add IntialCreate
+dotnet ef database update
+```
+
+When adding new columns, create a new migration and apply it to the database:
+
+```shell
+dotnet ef migrations add AddOrderStatus
+dotnet ef database update
+```
