@@ -13,5 +13,9 @@ namespace OrdersAPI.Models.Domain
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalPrice { get; set; }
+
+
+        [Column(TypeName = "nvarchar(50)")]
+        public string Status { get; set; } = "Created";
     }
 }

@@ -75,3 +75,10 @@ Those lists are not persisted to SQL Server and are lost when the application
 restarts. To use EF Core for the order workflow, inject `AppDbContext` into
 the service and replace the in-memory list operations with `DbSet` queries and
 `SaveChangesAsync()` calls.
+
+## Migrations: Version Control for Your Database
+
+- Track schema changes over time.
+- Apply changes incrementally.
+- Keep the database aligned with the code.
+- Support controller evolution.

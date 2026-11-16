@@ -66,6 +66,7 @@ Keep one `AddAutoMapper` registration and add each new profile with another
 Install these NuGet packages from **Manage NuGet Packages**:
 
 - `Microsoft.EntityFrameworkCore` version `10.0.7` by **Microsoft**
+- `Microsoft.EntityFrameworkCore.Design` version `10.0.7` by **Microsoft**
 - `Microsoft.EntityFrameworkCore.SqlServer` version `10.0.7` by **Microsoft**
 
 Add the connection string to `appsettings.json`:
@@ -108,4 +109,22 @@ using (var scope = app.Services.CreateScope())
         context.SaveChanges();
     }
 }
+```
+
+## EF Core migrations
+
+When creating the initial migration, drop the existing database first, then
+create and apply the migration:
+
+```shell
+dotnet ef database drop
+dotnet ef migrations add IntialCreate
+dotnet ef database update
+```
+
+When adding new columns, create a new migration and apply it to the database:
+
+```shell
+dotnet ef migrations add AddOrderStatus
+dotnet ef database update
 ```
