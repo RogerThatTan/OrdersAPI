@@ -26,14 +26,39 @@ namespace OrdersAPI.Services
             return product;
         }
 
-        public List<Product> GetProducts(int page, int pageSize)
+        public List<Product> GetProducts(int page, int pageSize, decimal? minPrice = null, string? sortBy = null)
         {
+            var query = _context.Products.AsQueryable();
+
+            //implementing filter
+
+            if (minPrice.HasValue)
+            {
+                query = query.Where(item => item.Price > minPrice.Value);
+            }
+
+            //implementing sort
+
+            if (sortBy != null)
+            {
+                var sortString = sortBy.ToLower();
+                switch (sortString)
+                {
+                    case "price_asc":
+                        query = query.OrderBy(item => item.Price);
+                        break;
+                    case "price_desc":
+                        query = query.OrderByDescending(item => item.Price);
+                        break;
+                }
+            }
 
             //implementing pagination
-            var products = _context.Products
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+
+            query = query.Skip((page - 1) * pageSize)
+                .Take(pageSize);
+
+            var products = query.ToList();
 
             return products;
         }
