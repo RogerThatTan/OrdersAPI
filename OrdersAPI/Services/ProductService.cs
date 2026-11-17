@@ -26,9 +26,16 @@ namespace OrdersAPI.Services
             return product;
         }
 
-        public List<Product> GetProducts()
+        public List<Product> GetProducts(int page, int pageSize)
         {
-            return _context.Products.ToList();
+
+            //implementing pagination
+            var products = _context.Products
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return products;
         }
     }
 }

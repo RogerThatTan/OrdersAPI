@@ -4,7 +4,7 @@ namespace OrdersAPI.Services.Contracts
 {
     public interface IProductService
     {
-        List<Product> GetProducts();
+        List<Product> GetProducts(int page, int pageSize);
         Product? GetProduct(int id);
     }
 }

@@ -19,9 +19,9 @@ namespace OrdersAPI.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetProducts()
+        public IActionResult GetProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
-            var products = _productService.GetProducts();
+            var products = _productService.GetProducts(page, pageSize);
 
             var response = _mapper.Map<List<ProductResponse>>(products);
 
