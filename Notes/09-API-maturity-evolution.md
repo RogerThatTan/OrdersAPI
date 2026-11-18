@@ -148,3 +148,61 @@ public List<Product> GetProducts(int page, int pageSize)
 ```
 
 This implementation is preserved here as the original pagination approach.
+
+## API Evolution - Versioning & Backward Compatibility
+
+As an API evolves, response models may need to change without breaking
+existing clients. This project uses URL-based versioning for the orders
+resource:
+
+```text
+GET /api/v1/orders
+GET /api/v2/orders
+```
+
+### Version 1
+
+The original orders endpoint is explicitly exposed under `/api/v1/orders`.
+Its response contract uses `OrderResponseV1`:
+
+```json
+{
+  "id": 1,
+  "totalPrice": 125.50
+}
+```
+
+Existing clients can continue using version 1 without being affected by
+changes introduced in later versions.
+
+### Version 2
+
+Version 2 is implemented by `OrdersV2Controller` under
+`/api/v2/orders`. It uses a separate `OrderResponseV2` model:
+
+```json
+{
+  "id": 1,
+  "amount": 125.50,
+  "status": "Pending"
+}
+```
+
+The v2 response renames `TotalPrice` to `Amount` and includes the order
+status. Both versions use the same order service and domain model; only the
+HTTP contract and mapping differ.
+
+AutoMapper keeps the conversion rules for each public contract in one place:
+
+```csharp
+CreateMap<Order, OrderResponseV1>();
+
+CreateMap<Order, OrderResponseV2>()
+    .ForMember(
+        destination => destination.Amount,
+        options => options.MapFrom(source => source.TotalPrice));
+```
+
+Using version-specific response DTOs prevents a change to the v2 contract
+from changing the JSON returned by v1. New API versions can therefore be
+introduced incrementally while older clients remain backward compatible.
