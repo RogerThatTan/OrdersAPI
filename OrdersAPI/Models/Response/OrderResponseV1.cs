@@ -1,6 +1,6 @@
 ﻿namespace OrdersAPI.Models.Response
 {
-    public class OrderResponse
+    public class OrderResponseV1
     {
         public int Id { get; set; }
         public decimal TotalPrice { get; set; }

@@ -1,0 +1,110 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using OrdersAPI.Models.Request;
+using OrdersAPI.Models.Response;
+using OrdersAPI.Services.Contracts;
+
+namespace OrdersAPI.Controllers
+{
+    [Route("api/v2/orders")]
+    [ApiController]
+    public class OrdersV2Controller : ControllerBase
+    {
+        private readonly IOrderService _orderService;
+        private readonly IMapper _mapper;
+
+        public OrdersV2Controller(IOrderService orderService, IMapper mapper)
+        {
+            this._orderService = orderService;
+            _mapper = mapper;
+        }
+
+
+        [HttpGet]
+        public IActionResult GetOrders()
+        {
+
+            var orders = _orderService.GetOrders();
+
+
+            var response = _mapper.Map<List<OrderResponseV2>>(orders);
+
+
+            var finalResponse = new ApiResponse<IEnumerable<OrderResponseV2>>
+            {
+                Data = response,
+                Message = "Orders Retrieved Successfully"
+            };
+
+            return Ok(finalResponse);
+        }
+
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<OrderResponseV2>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetOrder([FromRoute] int id)
+        {
+            try
+            {
+                var order = _orderService.GetOrder(id);
+
+                if (order == null)
+                {
+                    return NotFound();
+                }
+
+                var response = _mapper.Map<OrderResponseV2>(order);
+
+                var finalResponse = new ApiResponse<OrderResponseV2>
+                {
+                    Data = response,
+                    Message = "Order Retrieved Successfully"
+                };
+
+                return Ok(finalResponse);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
+
+        [HttpGet("search")]
+        public IActionResult Search([FromQuery] string status)
+        {
+            //To be implement later
+
+            return Ok(status);
+        }
+
+
+        [HttpPost]
+        public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
+        {
+            try
+            {
+                var order = _orderService.CreateOrder(request);
+
+
+                //using order response from DTO
+
+                var response = _mapper.Map<OrderResponseV2>(order);
+
+                var finalResponse = new ApiResponse<OrderResponseV2>
+                {
+                    Data = response,
+                    Message = "Order Created Successfully"
+                };
+
+                return Ok(finalResponse);
+            }
+
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

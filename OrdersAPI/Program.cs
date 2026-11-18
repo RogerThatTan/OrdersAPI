@@ -30,6 +30,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderRequestValidator
 builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile<OrderMappingProfile>();
+    config.AddProfile<ProductMappingProfile>();
 });
 
 
@@ -46,6 +47,7 @@ builder.Services.AddSwaggerGen();
 
 //Lifecycle
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 
 //CORS
