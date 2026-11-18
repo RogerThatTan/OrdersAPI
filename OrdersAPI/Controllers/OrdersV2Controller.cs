@@ -41,6 +41,8 @@ namespace OrdersAPI.Controllers
 
 
         [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<OrderResponseV2>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult GetOrder([FromRoute] int id)
         {
             try
