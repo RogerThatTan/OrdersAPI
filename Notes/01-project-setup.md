@@ -128,3 +128,46 @@ When adding new columns, create a new migration and apply it to the database:
 dotnet ef migrations add AddOrderStatus
 dotnet ef database update
 ```
+
+## JWT setup
+
+Install the required NuGet packages or from package manager :
+
+```shell
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package Microsoft.IdentityModel.Tokens
+```
+
+Add the following configuration to `Program.cs` after the `DbContext` registration:
+
+```csharp
+// JWT
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes("this-is-a-very-strong-secret-key-12345"))
+        };
+    });
+```
+
+Add authentication to the HTTP request pipeline before authorization and middleware in `Program.cs`:
+
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+## Password hashing
+
+Install the BCrypt NuGet package for password hashing:
+
+```shell
+dotnet add package BCrypt.Net-Next
+```
