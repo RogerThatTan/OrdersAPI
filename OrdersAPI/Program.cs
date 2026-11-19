@@ -67,7 +67,7 @@ builder.Services.AddSwaggerGen();
 //Lifecycle
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IProductService, ProductService>();
-
+builder.Services.AddScoped<IUserService, UserService>();
 
 //CORS
 builder.Services.AddCors(options =>

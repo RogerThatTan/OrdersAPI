@@ -163,3 +163,11 @@ Add authentication to the HTTP request pipeline before authorization and middlew
 app.UseAuthentication();
 app.UseAuthorization();
 ```
+
+## Password hashing
+
+Install the BCrypt NuGet package for password hashing:
+
+```shell
+dotnet add package BCrypt.Net-Next
+```
