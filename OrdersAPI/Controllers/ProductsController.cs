@@ -40,7 +40,6 @@ namespace OrdersAPI.Controllers
 
         }
 
-
         [HttpGet("{id}")]
         public IActionResult GetProduct(int id)
         {

@@ -26,8 +26,11 @@ they are:
 - **Aligned with future evolution:** JWT-based security supports adding
   authorization rules as the system grows.
 
-Where Authentication Actually Runs
+## Where Authentication Runs
 
-Reuqest -> Middleware (Auth Works here) -> Controller -> Response
+```text
+Request -> Middleware (authentication runs here) -> Controller -> Response
+```
 
-JWT Installtaion required nuget packages are listed in project-setup.md file
+The required JWT NuGet packages are listed in the
+[project setup guide](01-project-setup.md).
