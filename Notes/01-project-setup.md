@@ -171,3 +171,27 @@ Install the BCrypt NuGet package for password hashing:
 ```shell
 dotnet add package BCrypt.Net-Next
 ```
+
+## Database health checks
+
+Install the Entity Framework Core health-check package:
+
+```shell
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.7
+```
+
+Register the health checks after the `AppDbContext` registration in `Program.cs`:
+
+```csharp
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>();
+```
+
+Expose the health-check endpoint after building the application:
+
+```csharp
+app.MapHealthChecks("/health");
+```
+
+This check verifies that the configured `AppDbContext` can communicate with
+the database. With the application running, open `/health` to view the result.

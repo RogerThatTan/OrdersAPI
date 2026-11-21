@@ -1,6 +1,7 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OrdersAPI.Data;
@@ -26,6 +27,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 //JWT
+var jwtKey = builder.Configuration["Jwt:Key"];
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -37,7 +40,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("this-is-a-very-strong-secret-key-12345"))
+                Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
@@ -77,6 +80,29 @@ builder.Services.AddCors(options =>
 
 });
 
+//Rate Limiting Service 
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("Fixed", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromSeconds(10);
+
+    });
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            message = "Too many requests. Please try again later."
+        }, token);
+    };
+});
+
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
+//.AddCheck<CustomeCheck>("name"); custom check for cache anything 
 
 var app = builder.Build();
 
@@ -118,7 +144,10 @@ app.UseAuthorization();
 //Custome middleware injection - as we want it before controller invokes
 
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseRateLimiter();
 
-app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.MapControllers().RequireRateLimiting("Fixed");
 
 app.Run();
