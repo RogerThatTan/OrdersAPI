@@ -101,6 +101,8 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
+//.AddCheck<CustomeCheck>("name"); custom check for cache anything 
 
 var app = builder.Build();
 
@@ -143,6 +145,9 @@ app.UseAuthorization();
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseRateLimiter();
+
+app.MapHealthChecks("/health");
+
 app.MapControllers().RequireRateLimiting("Fixed");
 
 app.Run();

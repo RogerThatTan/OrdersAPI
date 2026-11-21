@@ -157,3 +157,46 @@ This separation allows a deployment to provide a different connection string
 or JWT key without changing `Program.cs`. Sensitive production secrets should
 come from environment variables or a secure secret store rather than be
 committed in source-control configuration files.
+
+# Health Checks
+
+Health checks give an application a simple way to report whether its
+dependencies are available. The API uses EF Core's database health check to
+verify that `AppDbContext` can communicate with the configured SQL Server
+database.
+
+## Installing the EF Core health-check package
+
+Install `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`
+with the other .NET 10 packages:
+
+```shell
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.7
+```
+
+## Registering the database check
+
+Register the health-check services after the `AppDbContext` registration:
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>();
+```
+
+`AddDbContextCheck<AppDbContext>()` registers a readiness check that attempts
+to connect to the database through the application's `AppDbContext`.
+
+## Exposing the health endpoint
+
+Map the health checks to the `/health` route in the HTTP request pipeline:
+
+```csharp
+app.MapHealthChecks("/health");
+```
+
+The endpoint is available at `/health`. A successful check is reported as
+`Healthy` and an unavailable or failing database is reported as `Unhealthy`.
