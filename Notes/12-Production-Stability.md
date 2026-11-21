@@ -94,3 +94,66 @@ app.MapControllers().RequireRateLimiting("Fixed");
 
 The `"Fixed"` policy therefore limits traffic consistently across the API,
 preventing a burst of requests from overwhelming application resources.
+
+# Configuration and Environment: Making the System Flexible
+
+Environment-specific settings keep infrastructure and security values outside
+the application code. ASP.NET Core loads configuration from files such as
+`appsettings.json` and `appsettings.Development.json`, then exposes values
+through `builder.Configuration`.
+
+## Development configuration
+
+The Development environment settings are stored in
+`appsettings.Development.json`:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=ROGERTHATTAN;Database=OrderDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Key": "this-is-a-very-strong-secret-key-12345"
+  }
+}
+```
+
+The base `appsettings.json` currently contains shared logging and host
+settings. Environment-specific values loaded by Development can override
+matching base settings.
+
+## Reading configuration in `Program.cs`
+
+The database connection is read from the configuration provider:
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+```
+
+The JWT signing key is also read from configuration instead of being
+embedded in the authentication registration:
+
+```csharp
+var jwtKey = builder.Configuration["Jwt:Key"];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+```
+
+This separation allows a deployment to provide a different connection string
+or JWT key without changing `Program.cs`. Sensitive production secrets should
+come from environment variables or a secure secret store rather than be
+committed in source-control configuration files.
