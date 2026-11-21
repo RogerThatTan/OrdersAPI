@@ -8,6 +8,8 @@ namespace OrdersAPI.Services.Contracts
         List<Order> GetOrders();
         Order? GetOrder(int id);
         Order CreateOrder(CreateOrderRequest request);
+        Order? UpdateOrder(int id, UpdateOrderRequest request);
+        bool DeleteOrder(int id);
 
     }
 }

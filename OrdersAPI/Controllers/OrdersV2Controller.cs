@@ -108,5 +108,44 @@ namespace OrdersAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPut("{id}")]
+        public IActionResult UpdateOrder(int id, UpdateOrderRequest request)
+        {
+            try
+            {
+                var updateOrder = _orderService.UpdateOrder(id, request);
+                if (updateOrder == null)
+                {
+                    return NotFound();
+                }
+
+                var response = _mapper.Map<OrderResponseV2>(updateOrder);
+                var finalResponse = new ApiResponse<OrderResponseV2>
+                {
+                    Data = response,
+                    Message = "Order Updated Successfull"
+                };
+
+                return Ok(finalResponse);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public IActionResult DeleteOrder(int id)
+        {
+            var isDeleted = _orderService.DeleteOrder(id);
+
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
     }
 }
