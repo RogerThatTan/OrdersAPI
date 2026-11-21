@@ -9,7 +9,7 @@ namespace OrdersAPI.Controllers
 {
     [Route("api/v2/orders")]
     [ApiController]
-    [Authorize(Roles = "User")]
+    [Authorize(Roles = "Admin")]
     public class OrdersV2Controller : ControllerBase
     {
         private readonly IOrderService _orderService;
@@ -135,5 +135,17 @@ namespace OrdersAPI.Controllers
             }
         }
 
+        [HttpDelete("{id}")]
+        public IActionResult DeleteOrder(int id)
+        {
+            var isDeleted = _orderService.DeleteOrder(id);
+
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
     }
 }

@@ -137,5 +137,20 @@ namespace OrdersAPI.Services
             return order;
 
         }
+
+        public bool DeleteOrder(int id)
+        {
+            var order = _context.Orders.FirstOrDefault(o => o.Id == id);
+
+            if (order == null)
+            {
+                return false;
+            }
+
+            _context.Orders.Remove(order);
+            _context.SaveChanges();
+
+            return true;
+        }
     }
 }
