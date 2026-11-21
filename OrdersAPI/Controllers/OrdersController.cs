@@ -47,6 +47,12 @@ namespace OrdersAPI.Controllers
         {
             try
             {
+                if (id == -1)
+                {
+                    throw new Exception("Simulated Failure");
+
+                }
+
                 var order = _orderService.GetOrder(id);
 
                 if (order == null)
