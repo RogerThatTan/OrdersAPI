@@ -40,3 +40,57 @@ appropriate responses. For example, `GetOrder` catches
 Unexpected exceptions are handled by `RequestLoggingMiddleware`. A
 simulated failure can verify this behavior by throwing an exception for
 `GET /api/orders/-1`.
+
+# Rate Limiting: Protecting the API
+
+When traffic becomes a problem, not every request should be allowed to reach
+the application. Rate limiting is a system-level stability mechanism that
+controls how the API behaves under excessive traffic.
+
+## Fixed-Window Configuration
+
+The API registers a fixed-window policy named `"Fixed"`:
+
+```csharp
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("Fixed", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromSeconds(10);
+    });
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            message = "Too many requests. Please try again later."
+        }, token);
+    };
+});
+```
+
+- Each fixed window is ten seconds long.
+- At most five requests are allowed in one window.
+- Requests above the limit are rejected by the rate-limiter middleware.
+- Rejected requests receive the following JSON response:
+
+```json
+{
+  "message": "Too many requests. Please try again later."
+}
+```
+
+## Applying the Policy
+
+Rate limiting is added to the request pipeline and applied to all controller
+endpoints:
+
+```csharp
+app.UseRateLimiter();
+app.MapControllers().RequireRateLimiting("Fixed");
+```
+
+The `"Fixed"` policy therefore limits traffic consistently across the API,
+preventing a burst of requests from overwhelming application resources.
