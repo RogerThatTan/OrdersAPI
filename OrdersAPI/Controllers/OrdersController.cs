@@ -112,5 +112,31 @@ namespace OrdersAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPut("{id}")]
+        public IActionResult UpdateOrder(int id, UpdateOrderRequest request)
+        {
+            try
+            {
+                var updateOrder = _orderService.UpdateOrder(id, request);
+                if (updateOrder == null)
+                {
+                    return NotFound();
+                }
+
+                var response = _mapper.Map<OrderResponseV1>(updateOrder);
+                var finalResponse = new ApiResponse<OrderResponseV1>
+                {
+                    Data = response,
+                    Message = "Order Updated Successfull"
+                };
+
+                return Ok(finalResponse);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

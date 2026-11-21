@@ -9,7 +9,7 @@ namespace OrdersAPI.Mappings
     {
         public OrderMappingProfile()
         {
-            CreateMap<OrderItemDTO, OrderItem>();
+            CreateMap<OrderItemDTO, OrderItem>().ReverseMap();
             CreateMap<Order, OrderResponseV1>();
 
             CreateMap<Order, OrderResponseV2>()

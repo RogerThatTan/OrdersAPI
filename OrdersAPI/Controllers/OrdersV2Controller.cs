@@ -9,7 +9,7 @@ namespace OrdersAPI.Controllers
 {
     [Route("api/v2/orders")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "User")]
     public class OrdersV2Controller : ControllerBase
     {
         private readonly IOrderService _orderService;
@@ -108,5 +108,32 @@ namespace OrdersAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPut("{id}")]
+        public IActionResult UpdateOrder(int id, UpdateOrderRequest request)
+        {
+            try
+            {
+                var updateOrder = _orderService.UpdateOrder(id, request);
+                if (updateOrder == null)
+                {
+                    return NotFound();
+                }
+
+                var response = _mapper.Map<OrderResponseV2>(updateOrder);
+                var finalResponse = new ApiResponse<OrderResponseV2>
+                {
+                    Data = response,
+                    Message = "Order Updated Successfull"
+                };
+
+                return Ok(finalResponse);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
     }
 }
