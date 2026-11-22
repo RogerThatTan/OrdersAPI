@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="OrderAPI.Tests/OrderAPI.Tests.csproj" Id="fe75f6ef-034b-4162-b951-3f46501f80c3" />
   <Project Path="OrdersAPI/OrdersAPI.csproj" />
 </Solution>
