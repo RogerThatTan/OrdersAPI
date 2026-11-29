@@ -18,27 +18,27 @@ namespace OrdersAPI.Services
             _context = context;
         }
 
-        public List<Order> GetOrders()
+        public Task<List<Order>> GetOrders()
         {
 
-            var orders = _context.Orders.Include(o => o.Items).ToList();
+            var orders = _context.Orders.Include(o => o.Items).ToListAsync();
             return orders;
         }
 
-        public Order? GetOrder(int id)
+        public Task<Order?> GetOrder(int id)
         {
             if (id < 0)
             {
                 throw new ArgumentException("Invalid order id");
             }
 
-            var order = _context.Orders.Include(o => o.Items).FirstOrDefault(item => item.Id == id);
+            var order = _context.Orders.Include(o => o.Items).FirstOrDefaultAsync(item => item.Id == id);
 
             return order;
 
         }
 
-        public Order CreateOrder(CreateOrderRequest request)
+        public async Task<Order> CreateOrder(CreateOrderRequest request)
         {
             if (request.Items.Count > 10)
             {
@@ -53,6 +53,12 @@ namespace OrdersAPI.Services
 
             var orderItems = new List<OrderItem>();
 
+            //Fixing N+1 Queries
+            var productIds = request.Items.Select(i => i.ProductId).ToList();
+            var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+            var productMap = products.ToDictionary(p => p.Id);
+
+
             foreach (var item in request.Items)
             {
                 if (item.Quantity <= 0)
@@ -60,18 +66,36 @@ namespace OrdersAPI.Services
                     throw new ArgumentException("Quantity must be greater than 0");
                 }
 
-
-                var product = _context.Products.FirstOrDefault(i => i.Id == item.ProductId);
-                if (product == null)
+                if (!productMap.TryGetValue(item.ProductId, out var product))
                 {
                     throw new ArgumentException($"Invalid Product Id {item.ProductId}");
                 }
-
 
                 totalPrice += product.Price * item.Quantity;
 
                 orderItems.Add(_mapper.Map<OrderItem>(item));
             }
+
+            //This is N+1 issue
+            //foreach (var item in request.Items)
+            //{
+            //    if (item.Quantity <= 0)
+            //    {
+            //        throw new ArgumentException("Quantity must be greater than 0");
+            //    }
+
+
+            //    var product = await _context.Products.FirstOrDefaultAsync(i => i.Id == item.ProductId);
+            //    if (product == null)
+            //    {
+            //        throw new ArgumentException($"Invalid Product Id {item.ProductId}");
+            //    }
+
+
+            //    totalPrice += product.Price * item.Quantity;
+
+            //    orderItems.Add(_mapper.Map<OrderItem>(item));
+            //}
 
             var order = new Order
             {
@@ -80,19 +104,19 @@ namespace OrdersAPI.Services
             };
 
             _context.Orders.Add(order);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return order;
 
         }
 
-        public Order? UpdateOrder(int id, UpdateOrderRequest request)
+        public async Task<Order?> UpdateOrder(int id, UpdateOrderRequest request)
         {
             //fetch exisiting order
 
-            var order = _context.Orders
+            var order = await _context.Orders
                 .Include(o => o.Items)
-                .FirstOrDefault(o => o.Id == id);
+                .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null)
             {
@@ -109,6 +133,9 @@ namespace OrdersAPI.Services
             //Mapping DTOs
 
             var updatedItems = new List<OrderItem>();
+            var productIds = request.Items.Select(i => i.ProductId).ToList();
+            var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+            var productMap = products.ToDictionary(p => p.Id);
 
             foreach (var item in request.Items)
             {
@@ -117,13 +144,10 @@ namespace OrdersAPI.Services
                     throw new ArgumentException("Quantity must be greater than 0");
                 }
 
-
-                var product = _context.Products.FirstOrDefault(i => i.Id == item.ProductId);
-                if (product == null)
+                if (!productMap.TryGetValue(item.ProductId, out var product))
                 {
                     throw new ArgumentException($"Invalid Product Id {item.ProductId}");
                 }
-
 
                 totalPrice += product.Price * item.Quantity;
 
@@ -132,15 +156,15 @@ namespace OrdersAPI.Services
 
             order.Items = updatedItems;
             order.TotalPrice = totalPrice;
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return order;
 
         }
 
-        public bool DeleteOrder(int id)
+        public async Task<bool> DeleteOrder(int id)
         {
-            var order = _context.Orders.FirstOrDefault(o => o.Id == id);
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null)
             {
@@ -148,7 +172,7 @@ namespace OrdersAPI.Services
             }
 
             _context.Orders.Remove(order);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return true;
         }

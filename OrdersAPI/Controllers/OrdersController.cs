@@ -23,10 +23,10 @@ namespace OrdersAPI.Controllers
 
 
         [HttpGet]
-        public IActionResult GetOrders()
+        public async Task<IActionResult> GetOrders()
         {
 
-            var orders = _orderService.GetOrders();
+            var orders = await _orderService.GetOrders();
 
 
             var response = _mapper.Map<List<OrderResponseV1>>(orders);
@@ -43,7 +43,7 @@ namespace OrdersAPI.Controllers
 
 
         [HttpGet("{id}")]
-        public IActionResult GetOrder([FromRoute] int id)
+        public async Task<IActionResult> GetOrder([FromRoute] int id)
         {
             try
             {
@@ -53,7 +53,7 @@ namespace OrdersAPI.Controllers
 
                 }
 
-                var order = _orderService.GetOrder(id);
+                var order = await _orderService.GetOrder(id);
 
                 if (order == null)
                 {
@@ -78,7 +78,7 @@ namespace OrdersAPI.Controllers
         }
 
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string status)
+        public async Task<IActionResult> Search([FromQuery] string status)
         {
             //To be implement later
 
@@ -87,11 +87,11 @@ namespace OrdersAPI.Controllers
 
 
         [HttpPost]
-        public IActionResult CreateOrder([FromBody] CreateOrderRequest request)
+        public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
         {
             try
             {
-                var order = _orderService.CreateOrder(request);
+                var order = await _orderService.CreateOrder(request);
 
 
                 //using order response from DTO
@@ -114,11 +114,11 @@ namespace OrdersAPI.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateOrder(int id, UpdateOrderRequest request)
+        public async Task<IActionResult> UpdateOrder(int id, UpdateOrderRequest request)
         {
             try
             {
-                var updateOrder = _orderService.UpdateOrder(id, request);
+                var updateOrder = await _orderService.UpdateOrder(id, request);
                 if (updateOrder == null)
                 {
                     return NotFound();
@@ -140,9 +140,9 @@ namespace OrdersAPI.Controllers
         }
 
         [HttpDelete("{id}")]
-        public IActionResult DeleteOrder(int id)
+        public async Task<IActionResult> DeleteOrder(int id)
         {
-            var isDeleted = _orderService.DeleteOrder(id);
+            var isDeleted = await _orderService.DeleteOrder(id);
 
             if (!isDeleted)
             {
