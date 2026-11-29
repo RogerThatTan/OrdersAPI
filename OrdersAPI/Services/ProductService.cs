@@ -1,5 +1,7 @@
-﻿using OrdersAPI.Data;
+﻿using Microsoft.Extensions.Caching.Memory;
+using OrdersAPI.Data;
 using OrdersAPI.Models.Domain;
+using OrdersAPI.Models.Request;
 using OrdersAPI.Services.Contracts;
 
 namespace OrdersAPI.Services
@@ -8,11 +10,14 @@ namespace OrdersAPI.Services
     {
         private readonly AppDbContext _context;
         //private readonly IMapper _mapper;
-
-        public ProductService(AppDbContext context)
+        private readonly IMemoryCache _cache;
+        public ProductService(AppDbContext context, IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
+
+
 
         public Product? GetProduct(int id)
         {
@@ -61,6 +66,22 @@ namespace OrdersAPI.Services
             var products = query.ToList();
 
             return products;
+        }
+
+        public async Task<Product> CreateProduct(CreateProductRequest request)
+        {
+            var product = new Product
+            {
+                Name = request.Name,
+                Price = request.Price
+            };
+
+            _context.Products.Add(product);
+
+            await _context.SaveChangesAsync();
+            _cache.Remove("products");
+
+            return product;
         }
     }
 }

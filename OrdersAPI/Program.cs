@@ -104,6 +104,9 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 //.AddCheck<CustomeCheck>("name"); custom check for cache anything 
 
+builder.Services.AddMemoryCache();
+
+
 var app = builder.Build();
 
 //using (var scope = app.Services.CreateScope())

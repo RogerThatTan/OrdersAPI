@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using OrdersAPI.Data;
 using OrdersAPI.Models.Domain;
 using OrdersAPI.Models.Request;
@@ -11,11 +12,13 @@ namespace OrdersAPI.Services
     {
         private readonly AppDbContext _context;
         private readonly IMapper _mapper;
+        private readonly IMemoryCache _cache;
 
-        public OrderService(IMapper mapper, AppDbContext context)
+        public OrderService(IMapper mapper, AppDbContext context, IMemoryCache cache)
         {
             _mapper = mapper;
             _context = context;
+            _cache = cache;
         }
 
         public Task<List<Order>> GetOrders()
@@ -54,8 +57,22 @@ namespace OrdersAPI.Services
             var orderItems = new List<OrderItem>();
 
             //Fixing N+1 Queries
-            var productIds = request.Items.Select(i => i.ProductId).ToList();
-            var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+            var productIds = request.Items
+                .Select(i => i.ProductId)
+                .ToList();
+
+
+            if (_cache.TryGetValue("products", out List<Product> products) == false)
+            {
+                products = await _context.Products
+                   .Where(p => productIds
+                   .Contains(p.Id))
+                   .ToListAsync();
+
+                _cache.Set("products", products, TimeSpan.FromMinutes(5));
+            }
+
+
             var productMap = products.ToDictionary(p => p.Id);
 
 
@@ -134,7 +151,16 @@ namespace OrdersAPI.Services
 
             var updatedItems = new List<OrderItem>();
             var productIds = request.Items.Select(i => i.ProductId).ToList();
-            var products = await _context.Products.Where(p => productIds.Contains(p.Id)).ToListAsync();
+
+            if (_cache.TryGetValue("products", out List<Product> products) == false)
+            {
+                products = await _context.Products
+                   .Where(p => productIds
+                   .Contains(p.Id))
+                   .ToListAsync();
+
+                _cache.Set("products", products, TimeSpan.FromMinutes(5));
+            }
             var productMap = products.ToDictionary(p => p.Id);
 
             foreach (var item in request.Items)
