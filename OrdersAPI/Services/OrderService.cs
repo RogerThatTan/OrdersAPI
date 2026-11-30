@@ -123,7 +123,25 @@ namespace OrdersAPI.Services
                 TotalPrice = totalPrice
             };
 
-            var paymentResult = await _paymentService.ProcessPayment(totalPrice);
+            int retries = 3;
+            var paymentResult = false;
+
+            while (retries > 0)
+            {
+                var paymentTask = _paymentService.ProcessPayment(totalPrice);
+
+                if (await Task.WhenAny(paymentTask, Task.Delay(1000)) == paymentTask)
+                {
+                    paymentResult = paymentTask.Result;
+                }
+
+                if (paymentResult)
+                {
+                    break;
+                }
+
+                retries--;
+            }
 
             if (!paymentResult)
             {

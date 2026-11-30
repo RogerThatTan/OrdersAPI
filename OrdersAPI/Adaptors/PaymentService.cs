@@ -4,7 +4,7 @@
     {
         public async Task<bool> ProcessPayment(decimal amount)
         {
-            await Task.Delay(500);
+            await Task.Delay(3000);
             return new Random().Next(0, 2) == 1;
         }
     }
