@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using OrdersAPI.Adaptors;
 using OrdersAPI.Data;
 using OrdersAPI.Filters;
 using OrdersAPI.Mappings;
@@ -71,6 +72,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<PaymentService>();
 
 //CORS
 builder.Services.AddCors(options =>

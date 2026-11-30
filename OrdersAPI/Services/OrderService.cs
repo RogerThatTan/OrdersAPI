@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using OrdersAPI.Adaptors;
 using OrdersAPI.Data;
 using OrdersAPI.Models.Domain;
 using OrdersAPI.Models.Request;
@@ -13,12 +14,14 @@ namespace OrdersAPI.Services
         private readonly AppDbContext _context;
         private readonly IMapper _mapper;
         private readonly IMemoryCache _cache;
+        private readonly PaymentService _paymentService;
 
-        public OrderService(IMapper mapper, AppDbContext context, IMemoryCache cache)
+        public OrderService(IMapper mapper, AppDbContext context, IMemoryCache cache, PaymentService paymentService)
         {
             _mapper = mapper;
             _context = context;
             _cache = cache;
+            _paymentService = paymentService;
         }
 
         public Task<List<Order>> GetOrders()
@@ -119,6 +122,13 @@ namespace OrdersAPI.Services
                 Items = orderItems,
                 TotalPrice = totalPrice
             };
+
+            var paymentResult = await _paymentService.ProcessPayment(totalPrice);
+
+            if (!paymentResult)
+            {
+                throw new Exception("Payment Failed");
+            }
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
