@@ -176,7 +176,12 @@
           "name": "CreateOrder()",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "idempotencyKey",
+                "value": "123"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 2,\r\n            \"Quantity\": 10\r\n        },\r\n        {\r\n            \"productId\": 3,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 4,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 5,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}",
@@ -375,7 +380,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\":23,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 43,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}\r\n\r\n\r\n",
+              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\":3,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 4,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}\r\n\r\n\r\n",
               "options": {
                 "raw": {
                   "language": "json"
@@ -413,7 +418,7 @@
               }
             },
             "url": {
-              "raw": "https://localhost:7069/api/v2/orders/1",
+              "raw": "https://localhost:7069/api/v2/orders/15",
               "protocol": "https",
               "host": [
                 "localhost"
@@ -423,7 +428,7 @@
                 "api",
                 "v2",
                 "orders",
-                "1"
+                "15"
               ]
             }
           },
