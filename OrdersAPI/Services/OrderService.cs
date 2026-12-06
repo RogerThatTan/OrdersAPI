@@ -44,8 +44,14 @@ namespace OrdersAPI.Services
 
         }
 
-        public async Task<Order> CreateOrder(CreateOrderRequest request)
+        public async Task<Order> CreateOrder(CreateOrderRequest request, string idempotencyKey)
         {
+            if (_cache.TryGetValue(idempotencyKey, out Order existingOrder))
+            {
+                return existingOrder;
+
+            }
+
             if (request.Items.Count > 10)
             {
                 throw new ArgumentException("Cannot order more than 10 items");
@@ -130,7 +136,7 @@ namespace OrdersAPI.Services
             {
                 var paymentTask = _paymentService.ProcessPayment(totalPrice);
 
-                if (await Task.WhenAny(paymentTask, Task.Delay(1000)) == paymentTask)
+                if (await Task.WhenAny(paymentTask, Task.Delay(5000)) == paymentTask)
                 {
                     paymentResult = paymentTask.Result;
                 }
@@ -150,6 +156,8 @@ namespace OrdersAPI.Services
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
+
+            _cache.Set(idempotencyKey, order, TimeSpan.FromMinutes(5));
 
             return order;
 

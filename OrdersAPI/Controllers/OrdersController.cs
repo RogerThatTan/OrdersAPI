@@ -87,11 +87,11 @@ namespace OrdersAPI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
+        public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request, [FromHeader] string idempotencyKey)
         {
             try
             {
-                var order = await _orderService.CreateOrder(request);
+                var order = await _orderService.CreateOrder(request, idempotencyKey);
 
 
                 //using order response from DTO

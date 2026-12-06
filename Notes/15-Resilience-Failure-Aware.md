@@ -82,30 +82,51 @@ This preserves exceptions and asynchronous behavior correctly.
 
 ## Idempotency: protect against repeated operations
 
-Retries and client repeats can cause duplicate side effects. An idempotency key
-allows an API to recognize that multiple requests represent the same operation
-and return the original result instead of creating or charging it again.
+Retries and client repeats can cause duplicate side effects. For a write
+operation, an idempotency key identifies one logical operation: when a client
+repeats the request with the same key, the API should return the result of the
+first successful request rather than create another order or charge.
 
-The create-order flow currently has no idempotency key or duplicate-request
-record. It also does not check the payment provider for an existing payment
-transaction. Retrying `CreateOrder` could therefore create multiple orders if
-the method or payment behavior is retried after a response is lost.
+Both order-create controller versions accept an `idempotencyKey` header
+parameter and pass it to `OrderService.CreateOrder`. The service checks
+`IMemoryCache` before doing any work and, after payment succeeds and the order
+is saved, caches the resulting `Order` under that key for five minutes.
+Requests with a cached key therefore return that order without repeating the
+payment or database insert during that period.
 
-A production create-payment or create-order contract should require an
-idempotency key, for example:
+This is a basic, process-local implementation, not durable idempotency:
+
+- The cache is lost on application restart and is not shared across multiple
+  API instances. A retry routed to another instance can create a second order.
+- The key is cached only after the payment and database save complete. Two
+  simultaneous requests can both miss the cache and run the side effects.
+- The request body is not stored or fingerprinted. Reusing a key with
+  different order contents returns the first order instead of reporting a
+  conflict.
+- The payment adaptor does not receive or persist the key. If payment succeeds
+  but saving the order fails, a retry can charge again.
+- The key is not validated for presence or format, and the controller does not
+  explicitly map the parameter to the conventional `Idempotency-Key` header
+  name.
+
+A typical client request uses a unique key for each logical operation:
 
 ```http
 POST /api/v1/orders
 Idempotency-Key: 6f9d8c72-6f7e-4a74-a0cc-1c45a7dc2201
 ```
 
-The server should store the key with the request fingerprint and original
-response, reject mismatched reuse of the same key, and return the stored
-response for a replay. Database constraints or a transaction can ensure that
-the order and payment side effects remain consistent.
+For production, explicitly bind and validate this header. Persist the key,
+request fingerprint, operation status, and original response in shared durable
+storage; enforce uniqueness atomically so concurrent requests cannot both
+claim the same key. Return the stored response for a replay, and reject reuse
+with a different request body. Pass the key to the payment provider as well,
+when supported, and use transactions or an outbox/consistent workflow to
+address failures between payment and order persistence.
 
-Idempotency is especially important for HTTP methods that create resources.
-It complements—not replaces—timeouts and retries.
+Idempotency is especially important for operations such as `POST` that create
+resources or trigger payments. It complements—not replaces—timeouts and
+bounded retries.
 
 ## Failures should produce explicit results
 
@@ -142,7 +163,7 @@ retry, timeout, or idempotency behavior in downstream service calls.
 | --- | --- | --- |
 | Retry | Recover from transient payment failures | Implemented with at most three attempts |
 | Timeout | Stop waiting on a slow payment response | Implemented with a one-second wait |
-| Idempotency | Prevent duplicate orders or payments | Not implemented |
+| Idempotency | Prevent duplicate orders or payments | Five-minute, process-local cache; concurrency and durability gaps remain |
 | Cancellation | Stop work when the request or timeout ends | Not implemented |
 | Rate limiting | Protect the API from excessive traffic | Implemented for controller endpoints |
 | Health checks | Report database availability | Implemented at `/health` |
