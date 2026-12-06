@@ -5,11 +5,11 @@ namespace OrdersAPI.Services.Contracts
 {
     public interface IOrderService
     {
-        List<Order> GetOrders();
-        Order? GetOrder(int id);
-        Order CreateOrder(CreateOrderRequest request);
-        Order? UpdateOrder(int id, UpdateOrderRequest request);
-        bool DeleteOrder(int id);
+        Task<List<Order>> GetOrders();
+        Task<Order?> GetOrder(int id);
+        Task<Order> CreateOrder(CreateOrderRequest request, string idempotencyKey);
+        Task<Order?> UpdateOrder(int id, UpdateOrderRequest request);
+        Task<bool> DeleteOrder(int id);
 
     }
 }

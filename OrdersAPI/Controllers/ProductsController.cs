@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OrdersAPI.Models.Request;
 using OrdersAPI.Models.Response;
 using OrdersAPI.Services.Contracts;
 
@@ -51,6 +52,23 @@ namespace OrdersAPI.Controllers
             {
                 Data = response,
                 Message = "Product Retreived successfully"
+            };
+
+            return Ok(finalResponse);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+
+        public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request)
+        {
+            var product = await _productService.CreateProduct(request);
+            var response = _mapper.Map<ProductResponse>(product);
+
+            var finalResponse = new ApiResponse<ProductResponse>
+            {
+                Data = response,
+                Message = "Product Created Successfully"
             };
 
             return Ok(finalResponse);

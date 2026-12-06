@@ -8,53 +8,469 @@
   },
   "item": [
     {
-      "name": "GetOrders()",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "https://localhost:7069/api/orders",
-          "protocol": "https",
-          "host": [
-            "localhost"
+      "name": "v1",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\" : \"admin\",\r\n    \"password\" : \"admin\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/auth/register",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();\npm.globals.set(\"token\", response.token);"
+                ]
+              }
+            }
           ],
-          "port": "7069",
-          "path": [
-            "api",
-            "orders"
-          ]
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGFudmlyIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiVXNlciIsImV4cCI6MTc5NTI4NjYwNX0.MFhuCfNwLggWkQHjs_-2KgMwjzG6qZqQHjYHkJMjPw4",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "// {\r\n//     \"username\" : \"tanvir\",\r\n//     \"password\" : \"kikoro\"\r\n// }\r\n\r\n{\r\n    \"username\" : \"admin\",\r\n    \"password\" : \"admin\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/auth/login",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GetOrders()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/v1/orders",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GetProducts()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/products?minPrice=1200&sortBy=price_desc&page=6&pageSize=5",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "1200"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "price_desc"
+                },
+                {
+                  "key": "page",
+                  "value": "6"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GetOrder()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/v1/orders/1",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CreateOrder()",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 2,\r\n            \"Quantity\": 10\r\n        },\r\n        {\r\n            \"productId\": 3,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 4,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 5,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/v1/orders",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CreateProduct()",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"tanvir\",\r\n    \"price\":  10000\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/products",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "HealthCheck",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/health",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DeleteOrder",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 2,\r\n            \"Quantity\": 10\r\n        },\r\n        {\r\n            \"productId\": 3,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 4,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 5,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/v1/orders/2",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "2"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ],
+      "description": "null"
     },
     {
-      "name": "CreateOrder()",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        }\r\n    ]\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+      "name": "v2",
+      "item": [
+        {
+          "name": "GetOrders()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/v2/orders",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v2",
+                "orders"
+              ]
             }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "https://localhost:7069/api/orders",
-          "protocol": "https",
-          "host": [
-            "localhost"
-          ],
-          "port": "7069",
-          "path": [
-            "api",
-            "orders"
-          ]
+        {
+          "name": "GetProducts()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/products?minPrice=1200&sortBy=price_desc&page=6&pageSize=5",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "1200"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "price_desc"
+                },
+                {
+                  "key": "page",
+                  "value": "6"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GetOrder()",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://localhost:7069/api/v2/orders/1",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v2",
+                "orders",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CreateOrder()",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\":23,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 43,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}\r\n\r\n\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/v2/orders",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v2",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UpdateOrder",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\": [\r\n                {\r\n                    \"productId\": 1,\r\n                    \"quantity\": 23\r\n                },\r\n                {\r\n                    \"productId\": 2,\r\n                    \"quantity\": 23\r\n                },\r\n                {\r\n                    \"productId\": 3,\r\n                    \"quantity\": 23\r\n                },\r\n                {\r\n                    \"productId\": 4,\r\n                    \"quantity\": 23\r\n                },\r\n                {\r\n                    \"productId\": 5,\r\n                    \"quantity\": 23\r\n                }\r\n            ]\r\n            \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/v2/orders/1",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v2",
+                "orders",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DeleteOrder",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"items\": [\r\n        {\r\n            \"productId\": 1,\r\n            \"Quantity\": 2\r\n        },\r\n        {\r\n            \"productId\": 2,\r\n            \"Quantity\": 10\r\n        },\r\n        {\r\n            \"productId\": 3,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 4,\r\n            \"Quantity\": 1\r\n        },\r\n        {\r\n            \"productId\": 5,\r\n            \"Quantity\": 1\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:7069/api/v2/orders/1",
+              "protocol": "https",
+              "host": [
+                "localhost"
+              ],
+              "port": "7069",
+              "path": [
+                "api",
+                "v2",
+                "orders",
+                "1"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
